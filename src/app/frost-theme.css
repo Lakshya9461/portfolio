@@ -272,12 +272,13 @@ html.theme-frost.light {
 /* Frost offers both tones, so the tone toggle stays. */
 .theme-frost .tone-toggle { display: inline-flex; }
 
-/* The switch labels its destination. Cycle: manga → synthetica → frost → manga. */
+/* Two skins only — frost is the default (html.theme-frost), manga is the
+   no-class state. The switch always labels its destination. */
 .skin-toggle__frost { display: none; }
-.theme-synthetica .skin-toggle__frost { display: inline-flex; }
-.theme-synthetica .skin-toggle__manga { display: none; }
-.theme-frost .skin-toggle__syn { display: none; }
-.theme-frost .skin-toggle__manga { display: inline-flex; }
+.skin-toggle__manga { display: inline-flex; }
+
+html:not(.theme-frost) .skin-toggle__frost { display: inline-flex; }
+html:not(.theme-frost) .skin-toggle__manga { display: none; }
 
 /* ─── Hero ───────────────────────────────────────────────────────── */
 

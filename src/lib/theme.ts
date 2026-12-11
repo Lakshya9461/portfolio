@@ -3,9 +3,10 @@
 import { useSyncExternalStore } from "react";
 
 export type Tone = "dark" | "light";
-export type Skin = "manga" | "synthetica" | "frost";
+export type Skin = "frost" | "manga";
 
-const SKIN_CYCLE: Skin[] = ["manga", "synthetica", "frost"];
+// Frost is the default skin; manga is the alternate. The switch cycles in this order.
+const SKIN_CYCLE: Skin[] = ["frost", "manga"];
 
 type ThemeState = {
     tone: Tone;
@@ -15,7 +16,12 @@ type ThemeState = {
 const TONE_KEY = "theme";
 const SKIN_KEY = "skin";
 
-const serverState: ThemeState = { tone: "dark", skin: "manga" };
+const serverState: ThemeState = { tone: "dark", skin: "frost" };
+
+function readSkin(saved: string | null): Skin {
+    // The synthetica skin was retired: a stale stored value lands on the default frost.
+    return saved === "manga" ? "manga" : "frost";
+}
 
 function readInitialState(): ThemeState {
     if (typeof window === "undefined") return serverState;
@@ -26,10 +32,7 @@ function readInitialState(): ThemeState {
         ? savedTone
         : prefersLight ? "light" : "dark";
 
-    const savedSkin = window.localStorage.getItem(SKIN_KEY);
-    const skin: Skin = savedSkin === "synthetica" || savedSkin === "frost" ? savedSkin : "manga";
-
-    return { tone: skin === "synthetica" ? "dark" : tone, skin };
+    return { tone, skin: readSkin(window.localStorage.getItem(SKIN_KEY)) };
 }
 
 let state = readInitialState();
@@ -41,7 +44,7 @@ function applyToDocument(next: ThemeState) {
     const root = document.documentElement;
     root.classList.toggle("dark", next.tone === "dark");
     root.classList.toggle("light", next.tone === "light");
-    root.classList.toggle("theme-synthetica", next.skin === "synthetica");
+    // The manga skin is the plain state: no skin class.
     root.classList.toggle("theme-frost", next.skin === "frost");
 }
 
@@ -81,24 +84,17 @@ export function useTheme() {
     return {
         ...current,
 
+        // Both skins offer a night tone and a snow-day tone, so the tone is always switchable.
         toggleTone() {
-            if (state.skin === "synthetica") return;
             const tone: Tone = state.tone === "dark" ? "light" : "dark";
             commit({ ...state, tone });
             persist(TONE_KEY, tone);
         },
 
         toggleSkin() {
-            // Cycle manga -> synthetica -> frost -> manga.
             const skin: Skin = SKIN_CYCLE[(SKIN_CYCLE.indexOf(state.skin) + 1) % SKIN_CYCLE.length];
-            // Synthetica is dark-only; manga and frost both keep a stored tone.
-            const storedTone = window.localStorage.getItem(TONE_KEY);
-            const tone: Tone = skin === "synthetica"
-                ? "dark"
-                : storedTone === "light" ? "light" : "dark";
-            commit({ ...state, skin, tone });
+            commit({ ...state, skin });
             persist(SKIN_KEY, skin);
-            if (skin !== "synthetica") persist(TONE_KEY, tone);
         },
     };
 }

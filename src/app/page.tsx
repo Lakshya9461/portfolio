@@ -268,14 +268,13 @@ export default function Home() {
                 <span className="tone-light"><Moon size={18} className="text-black" /></span>
               </button>
 
-              {/* Manga / Synthetica / Frost Skin Switch */}
+              {/* Frost (default) / Manga Skin Switch */}
               <button
                 onClick={toggleSkin}
                 className="manga-box skin-toggle h-11 w-11 justify-center bg-white text-black dark:bg-[#111114] dark:text-white active:translate-x-1 active:translate-y-1 active:shadow-none"
-                aria-label="Switch visual theme (Manga / Synthetica / Frost)"
+                aria-label="Switch visual theme (Frost / Manga)"
                 title="Switch visual theme"
               >
-                <span className="skin-toggle__syn tankobon-label text-[10px]">SYN</span>
                 <span className="skin-toggle__manga tankobon-label text-[10px]">MNG</span>
                 <span className="skin-toggle__frost tankobon-label text-[10px]">FRST</span>
               </button>

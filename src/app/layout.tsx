@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 // @ts-ignore - allow importing global CSS as a side-effect; Next.js handles global CSS at runtime
 import "./globals.css";
-import "./synthetica-theme.css";
 import "./frost-theme.css";
 import "@fontsource/dela-gothic-one";
 import "@fontsource/space-grotesk";
