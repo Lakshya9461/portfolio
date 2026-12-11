@@ -3,7 +3,9 @@
 import { useSyncExternalStore } from "react";
 
 export type Tone = "dark" | "light";
-export type Skin = "manga" | "synthetica";
+export type Skin = "manga" | "synthetica" | "frost";
+
+const SKIN_CYCLE: Skin[] = ["manga", "synthetica", "frost"];
 
 type ThemeState = {
     tone: Tone;
@@ -24,9 +26,8 @@ function readInitialState(): ThemeState {
         ? savedTone
         : prefersLight ? "light" : "dark";
 
-    const skin: Skin = window.localStorage.getItem(SKIN_KEY) === "synthetica"
-        ? "synthetica"
-        : "manga";
+    const savedSkin = window.localStorage.getItem(SKIN_KEY);
+    const skin: Skin = savedSkin === "synthetica" || savedSkin === "frost" ? savedSkin : "manga";
 
     return { tone: skin === "synthetica" ? "dark" : tone, skin };
 }
@@ -41,6 +42,7 @@ function applyToDocument(next: ThemeState) {
     root.classList.toggle("dark", next.tone === "dark");
     root.classList.toggle("light", next.tone === "light");
     root.classList.toggle("theme-synthetica", next.skin === "synthetica");
+    root.classList.toggle("theme-frost", next.skin === "frost");
 }
 
 // Adopt the persisted theme before hydration so neither skin nor tone flashes.
@@ -87,15 +89,16 @@ export function useTheme() {
         },
 
         toggleSkin() {
-            const skin: Skin = state.skin === "manga" ? "synthetica" : "manga";
-            // Synthetica is dark-only; the manga tone is left stored so it returns on exit.
+            // Cycle manga -> synthetica -> frost -> manga.
+            const skin: Skin = SKIN_CYCLE[(SKIN_CYCLE.indexOf(state.skin) + 1) % SKIN_CYCLE.length];
+            // Synthetica is dark-only; manga and frost both keep a stored tone.
             const storedTone = window.localStorage.getItem(TONE_KEY);
             const tone: Tone = skin === "synthetica"
                 ? "dark"
                 : storedTone === "light" ? "light" : "dark";
             commit({ ...state, skin, tone });
             persist(SKIN_KEY, skin);
-            if (skin === "manga") persist(TONE_KEY, tone);
+            if (skin !== "synthetica") persist(TONE_KEY, tone);
         },
     };
 }

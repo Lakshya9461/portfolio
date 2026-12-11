@@ -23,3 +23,6 @@ pnpm-debug.log*
 
 # Superdesign tooling
 .superdesign/
+
+# TypeScript build info (local builds)
+*.tsbuildinfo

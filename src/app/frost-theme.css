@@ -1,0 +1,716 @@
+/* ============================================================
+   FROST — winter / icy skin
+   Cold nights, hoarfrost texture, ice-slab panels and one frozen
+   blue accent. Presentation only — no content or data changes.
+   Two tones: .theme-frost.dark (night ice) and .theme-frost.light
+   (snow daylight). Manga page-turn behaviour is kept; the sheet
+   just becomes colder.
+   ============================================================ */
+
+html.theme-frost.dark {
+  color-scheme: dark;
+
+  --background: #05101a;
+  --foreground: #eaf7ff;
+  --panel-bg: #0a1a28;
+  --panel-border: #4a7994;
+  --panel-shadow: #14344a;
+  --screentone-dot: rgba(186, 228, 255, 0.16);
+  --screentone-dot-subtle: rgba(186, 228, 255, 0.07);
+  --accent-red: #86d7ff;
+  --accent-red-hover: #b8e8ff;
+  --card-bg: #0a1a28;
+  --card-border: #4a7994;
+  --card-hover-bg: #102638;
+  --nav-bg: rgba(5, 16, 26, 0.86);
+  --nav-border: #4a7994;
+  --section-bg: #05101a;
+  --section-border: #1d3446;
+  --input-bg: #08161f;
+  --input-border: #4a7994;
+  --input-hover-border: #86d7ff;
+  --muted-text: #90b2c6;
+  --chapter-bg: #071827;
+  --chapter-fg: #eaf7ff;
+
+  --frost-aurora-a: rgba(134, 215, 255, 0.22);
+  --frost-aurora-b: rgba(120, 160, 255, 0.14);
+  --frost-hairline: rgba(186, 228, 255, 0.28);
+  --frost-ice: rgba(220, 244, 255, 0.08);
+  --frost-ink: #04121d;
+  --frost-glow: rgba(134, 215, 255, 0.28);
+}
+
+html.theme-frost.light {
+  color-scheme: light;
+
+  --background: #f1f7fb;
+  --foreground: #0c232f;
+  --panel-bg: #ffffff;
+  --panel-border: #8fbcd6;
+  --panel-shadow: #bcd8ea;
+  --screentone-dot: rgba(30, 90, 120, 0.13);
+  --screentone-dot-subtle: rgba(30, 90, 120, 0.06);
+  --accent-red: #2b80b8;
+  --accent-red-hover: #1f6a9d;
+  --card-bg: #ffffff;
+  --card-border: #8fbcd6;
+  --card-hover-bg: #e9f3f9;
+  --nav-bg: rgba(241, 247, 251, 0.9);
+  --nav-border: #8fbcd6;
+  --section-bg: #e8f1f8;
+  --section-border: #bcd8ea;
+  --input-bg: #ffffff;
+  --input-border: #8fbcd6;
+  --input-hover-border: #2b80b8;
+  --muted-text: #5c7f92;
+  --chapter-bg: #ffffff;
+  --chapter-fg: #0c232f;
+
+  --frost-aurora-a: rgba(43, 128, 184, 0.16);
+  --frost-aurora-b: rgba(120, 170, 220, 0.18);
+  --frost-hairline: rgba(30, 90, 120, 0.22);
+  --frost-ice: rgba(255, 255, 255, 0.55);
+  --frost-ink: #ffffff;
+  --frost-glow: rgba(43, 128, 184, 0.22);
+}
+
+/* ─── Page surface: night sky over hoarfrost ─────────────────────── */
+
+.theme-frost body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(1100px 620px at 12% -12%, var(--frost-aurora-a), transparent 68%),
+    radial-gradient(900px 520px at 88% -6%, var(--frost-aurora-b), transparent 70%),
+    repeating-linear-gradient(28deg, transparent 0 11px, var(--screentone-dot-subtle) 11px 12px),
+    repeating-linear-gradient(-28deg, transparent 0 15px, var(--screentone-dot-subtle) 15px 16px);
+  background-attachment: fixed, fixed, scroll, scroll;
+}
+
+/* Falling snow: a fixed, pointer-inert speckle layer behind all content. */
+.theme-frost body::before {
+  content: "";
+  position: fixed;
+  inset: -50% 0 0 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle, var(--screentone-dot) 1.4px, transparent 1.5px),
+    radial-gradient(circle, var(--screentone-dot-subtle) 1px, transparent 1.1px);
+  background-size: 90px 90px, 46px 46px;
+  background-position: 0 0, 22px 30px;
+  animation: frostSnow 46s linear infinite;
+}
+
+@keyframes frostSnow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-24px, 450px, 0); }
+}
+
+/* ─── Texture layers become ice crystal, not ink screentone ──────── */
+
+.theme-frost .manga-halftone,
+.theme-frost .manga-halftone-dense {
+  background-image: radial-gradient(circle, var(--screentone-dot) 1.3px, transparent 1.4px);
+  background-size: 8px 8px;
+  opacity: 0.55;
+}
+
+.theme-frost .manga-halftone-subtle {
+  background-image: radial-gradient(circle, var(--screentone-dot-subtle) 1px, transparent 1.1px);
+  background-size: 14px 14px;
+  opacity: 0.7;
+}
+
+.theme-frost .manga-speed-hatch {
+  background-image: repeating-linear-gradient(
+    62deg,
+    transparent,
+    transparent 7px,
+    var(--frost-hairline) 7px,
+    var(--frost-hairline) 8px
+  );
+  opacity: 0.3;
+}
+
+/* ─── Ice-slab panels ────────────────────────────────────────────── */
+
+.theme-frost .manga-box {
+  border-width: 1.5px;
+  border-radius: 10px;
+  background-image: linear-gradient(180deg, var(--frost-ice), transparent 55%);
+  box-shadow:
+    inset 0 1px 0 var(--frost-hairline),
+    0 12px 28px -18px rgba(0, 0, 0, 0.75);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.theme-frost .manga-box:hover {
+  transform: translate(-1px, -3px);
+  border-color: var(--accent-red);
+  box-shadow:
+    inset 0 1px 0 var(--frost-hairline),
+    0 18px 34px -18px rgba(0, 0, 0, 0.8),
+    0 0 26px var(--frost-glow);
+}
+
+.theme-frost .manga-box-red {
+  border-width: 1.5px;
+  border-radius: 10px;
+  border-color: var(--accent-red);
+  background-color: var(--accent-red);
+  background-image: linear-gradient(180deg, var(--accent-red-hover), var(--accent-red));
+  color: var(--frost-ink);
+  box-shadow: 0 10px 24px -14px var(--frost-glow);
+}
+
+.theme-frost .manga-box-red:hover {
+  transform: translate(-1px, -3px);
+  background-image: linear-gradient(180deg, var(--accent-red), var(--accent-red-hover));
+  box-shadow: 0 16px 30px -14px var(--frost-glow), 0 0 22px var(--frost-glow);
+}
+
+.theme-frost .manga-hanko {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+  box-shadow: inset 0 0 0 1px var(--frost-hairline), 0 0 18px var(--frost-glow);
+  border-radius: 8px;
+}
+
+.theme-frost ::selection {
+  background: var(--accent-red);
+  color: var(--frost-ink);
+}
+
+.theme-frost :focus-visible {
+  outline: 2px solid var(--accent-red);
+  outline-offset: 3px;
+}
+
+/* ─── Hard-coded manga utilities, repointed to ice ───────────────── */
+
+.theme-frost [class~="text-[#ff2a5f]"],
+.theme-frost [class~="hover:text-[#ff2a5f]"]:hover,
+.theme-frost [class~="group-hover:text-[#ff2a5f]"]:hover {
+  color: var(--accent-red);
+}
+
+.theme-frost [class~="bg-[#ff2a5f]"] {
+  background-color: var(--accent-red);
+  color: var(--frost-ink);
+}
+
+.theme-frost [class~="border-[#ff2a5f]"] {
+  border-color: var(--accent-red);
+}
+
+.theme-frost [class~="bg-[#111114]"],
+.theme-frost [class~="bg-black"],
+.theme-frost [class~="dark:bg-white"],
+.theme-frost [class~="bg-white"],
+.theme-frost [class~="dark:bg-[#111114]"],
+.theme-frost [class~="bg-neutral-50"],
+.theme-frost [class~="bg-neutral-100"],
+.theme-frost [class~="dark:bg-neutral-900"],
+.theme-frost [class~="dark:bg-neutral-800"],
+.theme-frost [class~="bg-neutral-900"],
+.theme-frost [class~="bg-neutral-800"],
+.theme-frost [class~="bg-neutral-200"],
+.theme-frost [class*="bg-black/"],
+.theme-frost [class*="bg-white/"] {
+  background-color: var(--card-bg);
+}
+
+.theme-frost [class~="text-black"],
+.theme-frost [class~="text-white"],
+.theme-frost [class~="dark:text-white"] {
+  color: var(--foreground);
+}
+
+.theme-frost [class~="border-black"],
+.theme-frost [class~="border-white"],
+.theme-frost [class~="dark:border-white"],
+.theme-frost [class*="border-black/"],
+.theme-frost [class*="border-white/"] {
+  border-color: var(--card-border);
+}
+
+/* Filled chips that read as "signal plates" in the manga skin become ice chips. */
+.theme-frost a[class~="bg-black"],
+.theme-frost a[class~="dark:bg-white"],
+.theme-frost button[class~="bg-black"],
+.theme-frost div[class~="bg-black"]:not([class*="absolute"]) {
+  background-color: var(--accent-red);
+  color: var(--frost-ink);
+  border-color: var(--accent-red);
+}
+
+/* ─── Navigation: frosted glass bar ──────────────────────────────── */
+
+.theme-frost header {
+  backdrop-filter: blur(14px) saturate(120%);
+  border-color: var(--nav-border);
+  border-bottom-color: var(--frost-hairline);
+  background-color: var(--nav-bg);
+}
+
+.theme-frost header ul a:hover {
+  color: var(--accent-red);
+}
+
+.theme-frost .skin-toggle,
+.theme-frost .tone-toggle {
+  justify-content: center;
+}
+
+.theme-frost .skin-toggle {
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+/* Frost offers both tones, so the tone toggle stays. */
+.theme-frost .tone-toggle { display: inline-flex; }
+
+/* The switch labels its destination. Cycle: manga → synthetica → frost → manga. */
+.skin-toggle__frost { display: none; }
+.theme-synthetica .skin-toggle__frost { display: inline-flex; }
+.theme-synthetica .skin-toggle__manga { display: none; }
+.theme-frost .skin-toggle__syn { display: none; }
+.theme-frost .skin-toggle__manga { display: inline-flex; }
+
+/* ─── Hero ───────────────────────────────────────────────────────── */
+
+.theme-frost .hero-title {
+  text-shadow:
+    4px 4px 0 var(--panel-shadow),
+    0 0 34px var(--frost-glow);
+}
+
+.theme-frost .hero-cover {
+  background-image:
+    radial-gradient(900px 480px at 20% 0%, var(--frost-aurora-a), transparent 70%),
+    linear-gradient(180deg, transparent, var(--background) 92%);
+}
+
+.theme-frost .typewriter-cursor {
+  background-color: var(--accent-red);
+}
+
+/* ─── Chapter bands: frozen rule lines ───────────────────────────── */
+
+.theme-frost .manga-chapter {
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+  border-color: var(--frost-hairline);
+  background-image: linear-gradient(90deg, var(--frost-ice), transparent 60%);
+  background-color: var(--chapter-bg);
+  color: var(--chapter-fg);
+}
+
+.theme-frost .manga-chapter-mark { color: var(--accent-red); }
+.theme-frost .manga-chapter-meta { color: var(--muted-text); opacity: 0.9; }
+
+.theme-frost div[class~="opacity-30"][class~="bg-[#ff2a5f]"] {
+  background: linear-gradient(90deg, var(--accent-red), transparent 74%);
+  opacity: 0.85;
+}
+
+/* ─── Headings ───────────────────────────────────────────────────── */
+
+.theme-frost section h2.font-display,
+.theme-frost section h3.font-display {
+  color: var(--foreground);
+}
+
+.theme-frost section p code {
+  background: var(--card-bg);
+  border-color: var(--card-border);
+  color: var(--accent-red);
+}
+
+/* ─── Skill bars: measured in ice ────────────────────────────────── */
+
+.theme-frost .skill-bar-track {
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--card-border) 18%, transparent);
+}
+
+.theme-frost .skill-bar-fill {
+  background: linear-gradient(90deg, var(--accent-red), var(--accent-red-hover));
+  box-shadow: 0 0 12px var(--frost-glow);
+}
+
+/* ─── Timeline: icicle rail ──────────────────────────────────────── */
+
+.theme-frost [class~="border-l-[3px]"] {
+  border-left-color: var(--frost-hairline);
+}
+
+.theme-frost [class~="border-b-2"][class~="border-black"] {
+  border-bottom-color: var(--card-border);
+}
+
+/* ─── Project imagery: cold-day colour grade ─────────────────────── */
+
+.theme-frost [class~="h-44"] img,
+.theme-frost [class~="h-48"] img {
+  filter: saturate(0.72) brightness(0.94) contrast(1.06) hue-rotate(-8deg);
+}
+
+.theme-frost [class~="h-44"],
+.theme-frost [class~="h-48"] {
+  border-color: var(--card-border);
+  background-color: var(--card-bg);
+}
+
+/* ─── Contact console ────────────────────────────────────────────── */
+
+.theme-frost form.manga-box {
+  border-top-width: 1.5px;
+  border-top-color: var(--accent-red);
+}
+
+.theme-frost form.manga-box [class~="bg-[#ff2a5f]/10"] {
+  background-color: var(--accent-red);
+  color: var(--frost-ink);
+}
+
+.theme-frost input,
+.theme-frost textarea {
+  background-color: var(--input-bg);
+  border-color: var(--input-border);
+  color: var(--foreground);
+}
+
+.theme-frost input:hover,
+.theme-frost textarea:hover { border-color: var(--input-hover-border); }
+
+.theme-frost input:focus,
+.theme-frost textarea:focus {
+  outline: 1px solid var(--accent-red);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 3px var(--frost-glow);
+}
+
+/* ─── Tooltip: small ice chip ────────────────────────────────────── */
+
+.theme-frost [data-tooltip]::after {
+  background: var(--chapter-bg);
+  color: var(--chapter-fg);
+  border: 1px solid var(--frost-hairline);
+  border-radius: 6px;
+}
+
+/* ─── Reader ribbon: frost ticks ─────────────────────────────────── */
+
+.theme-frost .page-ribbon__rail {
+  background: color-mix(in srgb, var(--frost-hairline) 45%, transparent);
+}
+
+.theme-frost .page-ribbon__fill {
+  background: linear-gradient(180deg, var(--accent-red), var(--accent-red-hover));
+}
+
+.theme-frost .page-ribbon__tick {
+  border-color: var(--card-border);
+  background: var(--card-bg);
+}
+
+.theme-frost .page-ribbon__tick[aria-current="true"] {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  transform: scale(1.35) rotate(45deg);
+}
+
+.theme-frost .page-ribbon__counter { color: var(--accent-red); }
+
+/* ─── Page-turn: gentler, like a sheet of paper sliding on ice ───── */
+
+.theme-frost .manga-page {
+  transform: translateX(clamp(1rem, 2.5vw, 2rem));
+}
+
+.theme-frost .manga-page.in-view { transform: translateX(0); }
+
+/* ============================================================
+   FROST v2 — pass-2 corrections from the rendered preview:
+   readable micro-labels, vertical ice needles instead of diagonal
+   scanlines, visible snowfall, rime on panel tops, icy wordmark,
+   and filled CTAs that never render pale-on-pale.
+   ============================================================ */
+
+html.theme-frost.dark {
+  --muted-text: #a9c7db;
+  --frost-hairline: rgba(196, 233, 255, 0.34);
+  --frost-rime: rgba(196, 233, 255, 0.16);
+}
+
+html.theme-frost.light {
+  --muted-text: #4d7185;
+  --frost-hairline: rgba(30, 90, 120, 0.26);
+  --frost-rime: rgba(255, 255, 255, 0.85);
+}
+
+/* Cold light at the top of the page, vertical crystalline striation below. */
+.theme-frost body {
+  background-image:
+    radial-gradient(1200px 700px at 14% -18%, var(--frost-aurora-a), transparent 66%),
+    radial-gradient(1000px 560px at 86% -10%, var(--frost-aurora-b), transparent 68%),
+    linear-gradient(180deg, var(--frost-rime), transparent 22vh),
+    repeating-linear-gradient(88deg, transparent 0 26px, var(--screentone-dot-subtle) 26px 27px),
+    repeating-linear-gradient(93deg, transparent 0 38px, var(--screentone-dot-subtle) 38px 39px);
+  background-attachment: fixed, fixed, fixed, scroll, scroll;
+}
+
+/* Snowfall: three layers of flakes at different depths. */
+.theme-frost body::before {
+  opacity: 0.72;
+  background-image:
+    radial-gradient(circle, var(--screentone-dot) 1.6px, transparent 1.7px),
+    radial-gradient(circle, var(--screentone-dot-subtle) 1.1px, transparent 1.2px),
+    radial-gradient(circle, var(--screentone-dot-subtle) 2.4px, transparent 2.6px);
+  background-size: 110px 110px, 58px 58px, 190px 190px;
+  background-position: 0 0, 26px 34px, 70px 12px;
+  animation: frostSnow 38s linear infinite;
+}
+
+/* Speed lines become ice needles: vertical, faint, no scanline feel. */
+.theme-frost .manga-speed-hatch {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 9px,
+    var(--frost-hairline) 9px,
+    var(--frost-hairline) 10px
+  );
+  opacity: 0.22;
+}
+
+/* Hoarfrost along the top edge of every panel. */
+.theme-frost .manga-box,
+.theme-frost .manga-box-red {
+  border-top-color: color-mix(in srgb, var(--accent-red) 55%, var(--card-border));
+}
+
+.theme-frost .manga-box::before,
+.theme-frost .manga-box-red::before {
+  border-top-left-radius: 9px;
+  border-top-right-radius: 9px;
+}
+
+/* Icy wordmark: white fading into frozen blue (night tone only). */
+.theme-frost.dark .hero-title {
+  background-image: linear-gradient(178deg, #ffffff 0%, #ffffff 38%, var(--accent-red) 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.theme-frost.light .hero-title {
+  text-shadow: 4px 4px 0 var(--panel-shadow);
+}
+
+/* Filled CTAs must never inherit pale text over a pale fill.
+   Higher specificity than the generic text-white / text-[#ff2a5f] repointing. */
+.theme-frost a.manga-box-red,
+.theme-frost button.manga-box-red,
+.theme-frost .manga-box-red[class~="bg-[#ff2a5f]"],
+.theme-frost .manga-box-red [class~="text-white"],
+.theme-frost .manga-box-red [class~="tankobon-label"] {
+  color: var(--frost-ink);
+}
+
+.theme-frost .manga-box-red {
+  background-image: linear-gradient(180deg, var(--accent-red-hover), var(--accent-red));
+}
+
+.theme-frost .manga-box-red:hover {
+  background-image: linear-gradient(180deg, var(--accent-red), var(--accent-red-hover));
+}
+
+/* Secondary text kept readable on the cold field. */
+.theme-frost .tankobon-label,
+.theme-frost .manga-chapter-label {
+  color: var(--foreground);
+}
+
+.theme-frost .manga-chapter-meta,
+.theme-frost .page-ribbon__counter {
+  color: var(--muted-text);
+}
+
+/* ============================================================
+   FROST v3 — sell the winter, not just the hue:
+   frosted-glass panels, rime bloom in the corners, crisper
+   wordmark, brighter snowfall, one cohesive glacier-cyan family,
+   and visible ribbon markers.
+   ============================================================ */
+
+/* Frosted glass panels: translucent cold fill + blur + rime bloom. */
+.theme-frost .manga-box {
+  background-image:
+    radial-gradient(160px 90px at 0% 0%, var(--frost-rime), transparent 62%),
+    radial-gradient(120px 80px at 100% 0%, var(--frost-rime), transparent 62%),
+    linear-gradient(180deg, var(--card-bg), var(--panel-bg));
+  backdrop-filter: blur(7px) saturate(115%);
+  -webkit-backdrop-filter: blur(7px) saturate(115%);
+}
+
+/* Every filled accent element uses the same glacier-cyan family. */
+.theme-frost .manga-box-red {
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent-red) 84%, #ffffff) 0%,
+    var(--accent-red) 42%,
+    var(--accent-red) 100%);
+}
+
+/* Crisp wordmark: solid ice-white letterforms with cold bloom,
+   no hollow gradient fill. */
+.theme-frost.dark .hero-title {
+  background-image: none;
+  color: #f4fbff;
+  -webkit-text-fill-color: #f4fbff;
+  text-shadow:
+    0 0 22px rgba(134, 215, 255, 0.35),
+    6px 6px 0 var(--panel-shadow);
+}
+
+.theme-frost.light .hero-title {
+  color: var(--foreground);
+  -webkit-text-fill-color: var(--foreground);
+  text-shadow:
+    0 0 26px rgba(124, 199, 236, 0.5),
+    5px 5px 0 var(--panel-shadow);
+}
+
+/* Snow that actually reads as snow. */
+.theme-frost body::before {
+  opacity: 0.9;
+  background-image:
+    radial-gradient(circle, var(--frost-hairline) 1.8px, transparent 1.9px),
+    radial-gradient(circle, var(--screentone-dot) 1.2px, transparent 1.3px),
+    radial-gradient(circle, var(--frost-hairline) 3px, transparent 3.2px);
+  background-size: 124px 124px, 62px 62px, 220px 220px;
+  background-position: 0 0, 28px 36px, 78px 14px;
+  animation: frostSnow 34s linear infinite;
+}
+
+/* Cold light spilling down from the header, like sun on a snow field. */
+.theme-frost header {
+  border-bottom-color: color-mix(in srgb, var(--accent-red) 45%, var(--section-border));
+  box-shadow: 0 10px 28px -18px var(--frost-glow);
+}
+
+/* Ribbon markers visible against the cold field. */
+.theme-frost .page-ribbon__marker {
+  border-color: var(--frost-hairline);
+}
+
+.theme-frost .page-ribbon__marker.is-active {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  box-shadow: 0 0 10px var(--frost-glow);
+}
+
+.theme-frost .page-ribbon__diamond {
+  color: var(--accent-red);
+}
+
+.theme-frost .page-ribbon__line {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-red) 60%, transparent), transparent);
+}
+
+/* Chapter tabs read as snow-white ice chips. */
+.theme-frost .manga-chapter-label {
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent-red) 22%, var(--card-bg)),
+    var(--card-bg));
+  border-color: var(--frost-hairline);
+}
+
+.theme-frost .manga-chapter-band {
+  border-block-color: color-mix(in srgb, var(--accent-red) 30%, var(--section-border));
+}
+
+.theme-frost .manga-chapter-band::before {
+  background: linear-gradient(90deg, var(--frost-rime), transparent 70%);
+}
+
+/* Skill / info chips: thin ice slabs. */
+.theme-frost [class~="border-[#ff2a5f]"] {
+  border-color: var(--card-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-frost body::before { animation: none; }
+}
+
+/* ============================================================
+   FROST v4 — panel edges must survive the cold haze, secondary
+   CTAs must balance the filled one, thumbnails get a cold grade.
+   ============================================================ */
+
+html.theme-frost.dark {
+  --card-border: rgba(168, 219, 244, 0.55);
+  --panel-border: rgba(168, 219, 244, 0.62);
+}
+
+html.theme-frost.light {
+  --card-border: rgba(43, 100, 132, 0.5);
+  --panel-border: rgba(43, 100, 132, 0.58);
+}
+
+/* Outlined (secondary) buttons read as ice-cut edges, not a fading seam. */
+.theme-frost [class~="border-[#ff2a5f]"] {
+  border-color: color-mix(in srgb, var(--accent-red) 72%, var(--card-border));
+  background-color: color-mix(in srgb, var(--accent-red) 9%, var(--card-bg));
+  box-shadow: inset 0 1px 0 var(--frost-rime);
+}
+
+/* Photographic thumbnails pulled into the cold palette. */
+.theme-frost img {
+  filter: saturate(0.62) contrast(1.03) brightness(0.94) hue-rotate(-10deg);
+}
+
+.theme-frost .manga-box img,
+.theme-frost [class~="manga-box-red"] img,
+.theme-frost figure img {
+  filter: saturate(0.58) contrast(1.05) brightness(0.92) hue-rotate(-12deg)
+    drop-shadow(0 0 18px rgba(134, 215, 255, 0.12));
+}
+
+/* Keep the frost bloom on panels from washing out the inner divider. */
+.theme-frost .manga-box > div[class~="border-l"],
+.theme-frost .manga-box [class~="border-l"] {
+  border-left-color: var(--card-border);
+}
+
+/* ============================================================
+   FROST v5 — snow-day tone: cards must not dissolve into the
+   snow, inputs need a real edge, muted text must hold contrast.
+   ============================================================ */
+
+html.theme-frost.light {
+  --panel-bg: #edf5fb;
+  --card-bg: #edf5fb;
+  --card-hover-bg: #dfebF5;
+  --chapter-bg: #e7f1f8;
+  --section-bg: #e3eef7;
+  --input-bg: #ffffff;
+  --input-border: #6ea6c6;
+  --muted-text: #3f637a;
+  --panel-shadow: #a9cbe1;
+  --frost-rime: rgba(255, 255, 255, 0.95);
+}
+
+.theme-frost.light .manga-box {
+  box-shadow: 0 1px 0 #ffffff, 5px 5px 0 var(--panel-shadow);
+}
+
+.theme-frost.light input,
+.theme-frost.light textarea,
+.theme-frost.light select {
+  border-width: 1.5px;
+}
