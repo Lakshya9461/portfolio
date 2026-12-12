@@ -37,6 +37,35 @@ function readInitialState(): ThemeState {
 
 let state = readInitialState();
 const listeners = new Set<() => void>();
+let switchTimer: ReturnType<typeof window.setTimeout> | undefined;
+
+function prefersReducedMotion() {
+    return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+// One-shot visual bridge between skins. A full-viewport veil element sweeps across
+// (direction depends on which skin is arriving) while colours cross-fade underneath.
+// Decorative only: no layout, no content, removed again right after it plays.
+function playThemeTransition(from: ThemeState, to: ThemeState) {
+    if (typeof document === "undefined" || prefersReducedMotion()) return;
+
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
+    if (switchTimer) clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => root.classList.remove("theme-switching"), 760);
+
+    root.querySelector(":scope > .skin-veil")?.remove();
+    const veil = document.createElement("div");
+    veil.className = "skin-veil";
+    veil.setAttribute("aria-hidden", "true");
+    veil.dataset.kind = from.skin === to.skin ? "tone" : "skin";
+    veil.dataset.skinFrom = from.skin;
+    veil.dataset.skinTo = to.skin;
+    veil.dataset.toneFrom = from.tone;
+    veil.dataset.toneTo = to.tone;
+    document.body.appendChild(veil);
+    setTimeout(() => veil.remove(), 1300);
+}
 
 function applyToDocument(next: ThemeState) {
     if (typeof document === "undefined") return;
@@ -65,8 +94,10 @@ function getServerSnapshot() {
 }
 
 function commit(next: ThemeState) {
+    const previous = state;
     state = next;
     applyToDocument(next);
+    playThemeTransition(previous, next);
     listeners.forEach((listener) => listener());
 }
 
